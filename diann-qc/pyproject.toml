@@ -1,0 +1,26 @@
+[project]
+name = "diann-qc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "quinnwaselenchuk", email = "quinn.waselenchuk@brain.mpg.de" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "polars>=2.2.0",
+]
+
+[project.scripts]
+diann-qc = "diann_qc:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "ruff>=0.17.6",
+]
