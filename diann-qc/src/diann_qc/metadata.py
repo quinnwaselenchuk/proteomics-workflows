@@ -93,3 +93,17 @@ def read_metadata(path: str | Path, report_runs: list[str]) -> pl.DataFrame:
         .select(METADATA_COLUMNS)
         .sort("injection_order")
     )
+
+
+def attach_metadata(per_run: pl.DataFrame, meta: pl.DataFrame | None = None) -> pl.DataFrame:
+    """Add sample sheet columns to a per-run table."""
+    if meta is None:
+        warnings.warn("no metadata given: using DIA-NN's run index as injection order")
+        return per_run.with_columns(
+            sample=pl.col("Run"),
+            injection_order=pl.col("Run.Index") + 1,
+            batch=pl.lit("unknown"),
+            group=pl.lit("unknown"),
+        ).sort("injection_order")
+
+    return per_run.join(meta, left_on="Run", right_on="run", how="left").sort("injection_order")
