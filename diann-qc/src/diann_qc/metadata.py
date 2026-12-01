@@ -1,5 +1,6 @@
 """Create and read the QC sample sheet (metadata)."""
 
+import warnings
 from pathlib import Path
 
 import polars as pl
@@ -42,3 +43,53 @@ def write_metadata_template(lf: pl.LazyFrame, out_path: str | Path) -> pl.DataFr
     )
     template.write_csv(out_path)
     return template
+
+
+def read_metadata(path: str | Path, report_runs: list[str]) -> pl.DataFrame:
+    """Read a fully populated QC sample sheet and check it against the runs in the report."""
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"metadata file not found: {path}")
+
+    # utf-8-sig drops the invisible marker Excel puts at the start of "CSV UTF-8" files
+    text = path.read_text(encoding="utf-8-sig")
+    header = text.splitlines()[0]
+    # Excel with European settings can save CSVs with ";" instead of ","
+    separator = ";" if header.count(";") > header.count(",") else ","
+
+    meta = pl.read_csv(
+        text.encode(),
+        separator=separator,
+        schema_overrides={
+            "run": pl.String, "sample": pl.String, "injection_order": pl.Int64,
+            "batch": pl.String, "group": pl.String,
+        },
+    )
+
+    missing_cols = set(METADATA_COLUMNS) - set(meta.columns)
+    if missing_cols:
+        raise ValueError(f"metadata is missing columns: {sorted(missing_cols)}")
+
+    # collect every problem first, so you can fix them all in one Excel session
+    problems = []
+    if meta["run"].is_duplicated().any():
+        problems.append("duplicated run names")
+    if meta["injection_order"].null_count() > 0:
+        problems.append("empty injection_order values")
+    if meta["injection_order"].is_duplicated().any():
+        problems.append("duplicated injection_order values")
+    missing_runs = set(report_runs) - set(meta["run"])
+    if missing_runs:
+        problems.append(f"runs in the report but not in the metadata: {sorted(missing_runs)}")
+    if problems:
+        raise ValueError("metadata problems:\n- " + "\n- ".join(problems))
+
+    extra_runs = set(meta["run"]) - set(report_runs)
+    if extra_runs:
+        warnings.warn(f"ignoring {len(extra_runs)} metadata rows not in the report: {sorted(extra_runs)}")
+
+    return (
+        meta.filter(pl.col("run").is_in(report_runs))
+        .select(METADATA_COLUMNS)
+        .sort("injection_order")
+    )
