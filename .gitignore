@@ -179,3 +179,17 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# ---- macOS ----
+.DS_Store
+
+# ---- Proteomics data and outputs: never commit ----
+*.parquet
+*.tsv
+*.csv
+*.raw
+*.d/
+*.mzML
+*.speclib
+data/
+outputs/
