@@ -193,3 +193,6 @@ cython_debug/
 *.speclib
 data/
 outputs/
+
+# Personal scratch work
+scratch/
