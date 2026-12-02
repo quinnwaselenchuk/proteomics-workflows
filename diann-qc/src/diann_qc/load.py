@@ -9,9 +9,9 @@ REQUIRED_COLUMNS = [
     "Run", "Run.Index", "Precursor.Id", "Stripped.Sequence", "Modified.Sequence",
     "Precursor.Charge", "Precursor.Mz", "Protein.Group", "Proteotypic",
     "RT", "Predicted.RT", "RT.Start", "RT.Stop", "FWHM", "IM", "Predicted.IM",
-    "Precursor.Quantity", "Ms1.Apex.Mz.Delta", "Best.Fr.Mz.Delta",
+    "Precursor.Quantity", "Ms1.Apex.Mz.Delta", "Best.Fr.Mz.Delta", "Best.Fr.Mz",
     "Normalisation.Factor", "Ms1.Total.Signal.Before", "Ms1.Profile.Corr",
-    "Q.Value", "PG.Q.Value", "Decoy",
+    "Q.Value", "PG.Q.Value", "Decoy", 
 ]
 
 
