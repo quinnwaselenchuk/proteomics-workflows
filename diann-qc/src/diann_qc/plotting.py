@@ -1,6 +1,7 @@
 """Shared plotting helpers for the QC modules."""
 
 import matplotlib.pyplot as plt
+import numpy as np
 import polars as pl
 
 COLOR_OPTIONS = ("batch", "group", None)
@@ -54,5 +55,51 @@ def plot_per_run(
         axes[0].legend(title=color_by, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     axes[-1].set_xlabel("injection order")
     fig.suptitle(title)
+    fig.tight_layout()
+    return fig
+
+
+def plot_run_heatmap(
+    profile: pl.DataFrame, value: str, label: str, title: str = "", diverging: bool = False
+) -> plt.Figure:
+    """Heatmap of `value` per run (rows, in injection order) and RT bin (columns)."""
+    wide = profile.pivot(
+        on="rt_bin", index=["injection_order", "sample", "batch"], values=value
+    ).sort("injection_order")
+
+    # pivoted columns are named after the bins so put them in numeric order
+    bin_cols = sorted(
+        (c for c in wide.columns if c not in ("injection_order", "sample", "batch")), key=float
+    )
+    matrix = wide.select(bin_cols).to_numpy()
+    bins = np.array([float(c) for c in bin_cols])
+    bin_width = np.diff(bins).min()
+
+    if diverging:
+        # symmetric colour scale around zero; 99th percentile so one outlier can't wash it out
+        limit = np.nanpercentile(np.abs(matrix), 99)
+        colour_settings = {"cmap": "RdBu_r", "vmin": -limit, "vmax": limit}
+    else:
+        colour_settings = {"cmap": "viridis"}
+
+    n_rows = wide.height
+    fig, ax = plt.subplots(figsize=(10, 0.18 * n_rows + 1.5))
+    image = ax.imshow(
+        matrix, aspect="auto", interpolation="nearest",
+        extent=(bins[0], bins[-1] + bin_width, n_rows, 0), **colour_settings,
+    )
+
+    ax.set_yticks(np.arange(n_rows) + 0.5, labels=wide["sample"].to_list(), fontsize=6)
+
+    # black line wherever the batch changes
+    batches = wide["batch"].to_list()
+    for row in range(1, n_rows):
+        if batches[row] != batches[row - 1]:
+            ax.axhline(row, color="black", linewidth=1)
+
+    ax.set_xlabel("retention time (min)")
+    ax.set_ylabel("run (injection order)")
+    ax.set_title(title)
+    fig.colorbar(image, ax=ax, label=label)
     fig.tight_layout()
     return fig
