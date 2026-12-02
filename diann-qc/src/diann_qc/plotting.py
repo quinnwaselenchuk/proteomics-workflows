@@ -24,3 +24,35 @@ def scatter_by(
     for level in df[color_by].unique().sort():
         subset = df.filter(pl.col(color_by) == level)
         ax.scatter(subset[x], subset[y], label=level, s=25, zorder=2)
+
+
+def plot_per_run(
+    per_run: pl.DataFrame,
+    metrics: dict[str, str],
+    title: str = "",
+    color_by: str | None = "batch",
+) -> plt.Figure:
+    """Plot per-run metrics against injection order.
+
+    `metrics` maps column names in `per_run` to y-axis labels.
+    """
+    fig, axes = plt.subplots(
+        len(metrics), 1, figsize=(9, 2.7 * len(metrics)), sharex=True, squeeze=False
+    )
+    axes = axes[:, 0]  # squeeze=False always gives a 2D grid so take the single column
+
+    for ax, (column, label) in zip(axes, metrics.items()):
+        # grey line in run order, so trends are easy to follow
+        ax.plot(per_run["injection_order"], per_run[column],
+                color="grey", linewidth=0.8, zorder=1)
+        scatter_by(ax, per_run, "injection_order", column, color_by)
+        ax.axhline(per_run[column].median(), color="black", linestyle="--", linewidth=0.8)
+        ax.set_ylabel(label)
+
+    if color_by is not None:
+        # legend outside the panel
+        axes[0].legend(title=color_by, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
+    axes[-1].set_xlabel("injection order")
+    fig.suptitle(title)
+    fig.tight_layout()
+    return fig
