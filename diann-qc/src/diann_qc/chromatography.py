@@ -3,7 +3,7 @@
 import matplotlib.pyplot as plt
 import polars as pl
 
-from diann_qc.plotting import plot_per_run
+from diann_qc.plotting import plot_per_run, plot_run_heatmap
 
 # column in the per-run table -> label for the plot
 CHROM_METRICS = {
@@ -11,6 +11,14 @@ CHROM_METRICS = {
     "rt_error_iqr": "RT error vs.\nprediction, IQR (min)",
     "fwhm_median_s": "median FWHM (s)",
     "gradient_end": "RT of last 1%\nof IDs (min)",
+}
+
+
+# value in the gradient profile -> (colour-bar label, diverging colours?)
+GRADIENT_VIEWS = {
+    "n_ids": ("precursors per RT bin", False),
+    "fwhm_median_s": ("median FWHM (s)", False),
+    "rt_shift_median": ("RT shift vs. other runs (min)", True),
 }
 
 
@@ -49,3 +57,40 @@ def plot_chromatography_per_run(
 ) -> plt.Figure:
     """Plot chromatography metrics against injection order."""
     return plot_per_run(per_run, CHROM_METRICS, title=title, color_by=color_by)
+
+
+def gradient_profile(
+    lf: pl.LazyFrame, bin_width: float = 2.0, min_run_fraction: float = 0.5
+) -> pl.DataFrame:
+    """Per run and RT bin: number of IDs, median FWHM and median RT shift."""
+    n_runs = lf.select(pl.col("Run").n_unique()).collect().item()
+
+    return (
+        lf.with_columns(
+            n_runs_detected=pl.col("Run").n_unique().over("Precursor.Id"),
+            rt_typical=pl.col("RT").median().over("Precursor.Id"),
+            rt_bin=(pl.col("RT") // bin_width) * bin_width,  # e.g. 25.3 -> 24.0 with 2-min bins
+        )
+        .with_columns(
+            rt_shift=pl.col("RT") - pl.col("rt_typical"),
+            is_common=pl.col("n_runs_detected") >= min_run_fraction * n_runs,
+        )
+        .group_by("Run", "Run.Index", "rt_bin")
+        .agg(
+            n_ids=pl.len(),
+            fwhm_median_s=pl.col("FWHM").median() * 60,
+            rt_shift_median=pl.col("rt_shift").filter(pl.col("is_common")).median(),
+        )
+        .collect()
+    )
+
+
+def plot_gradient_profile(
+    profile: pl.DataFrame, value: str = "n_ids", title: str = ""
+) -> plt.Figure:
+    """Heatmap of one gradient-profile value"""
+    if value not in GRADIENT_VIEWS:
+        raise ValueError(f"value must be one of {list(GRADIENT_VIEWS)}, got {value!r}")
+
+    label, diverging = GRADIENT_VIEWS[value]
+    return plot_run_heatmap(profile, value, label, title=title, diverging=diverging)
