@@ -1,7 +1,7 @@
 [project]
 name = "diann-qc"
 version = "0.1.0"
-description = "Add your description here"
+description = "Instrument-focused QC for DIA-NN 2.x reports"
 readme = "README.md"
 authors = [
     { name = "quinnwaselenchuk", email = "quinn.waselenchuk@brain.mpg.de" }
