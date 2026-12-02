@@ -53,10 +53,13 @@ def chromatography_per_run(lf: pl.LazyFrame, min_run_fraction: float = 0.5) -> p
 
 
 def plot_chromatography_per_run(
-    per_run: pl.DataFrame, title: str = "", color_by: str | None = "batch"
+    per_run: pl.DataFrame,
+    title: str = "",
+    color_by: str | None = "batch",
+    ylims: dict[str, tuple[float | None, float | None]] | None = None,
 ) -> plt.Figure:
     """Plot chromatography metrics against injection order."""
-    return plot_per_run(per_run, CHROM_METRICS, title=title, color_by=color_by)
+    return plot_per_run(per_run, CHROM_METRICS, title=title, color_by=color_by, ylims=ylims)
 
 
 def gradient_profile(
@@ -86,11 +89,14 @@ def gradient_profile(
 
 
 def plot_gradient_profile(
-    profile: pl.DataFrame, value: str = "n_ids", title: str = ""
+    profile: pl.DataFrame,
+    value: str = "n_ids",
+    title: str = "",
+    vlim: tuple[float, float] | None = None,
 ) -> plt.Figure:
-    """Heatmap of one gradient-profile value"""
+    """Heatmap of one gradient-profile value: runs as rows, RT bins as columns."""
     if value not in GRADIENT_VIEWS:
         raise ValueError(f"value must be one of {list(GRADIENT_VIEWS)}, got {value!r}")
 
     label, diverging = GRADIENT_VIEWS[value]
-    return plot_run_heatmap(profile, value, label, title=title, diverging=diverging)
+    return plot_run_heatmap(profile, value, label, title=title, diverging=diverging, vlim=vlim)

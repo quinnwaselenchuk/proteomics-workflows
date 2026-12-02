@@ -39,10 +39,13 @@ def ids_per_run(lf: pl.LazyFrame, pg_q_value: float = 0.01) -> pl.DataFrame:
 
 
 def plot_ids_per_run(
-    per_run: pl.DataFrame, title: str = "", color_by: str | None = "batch"
+    per_run: pl.DataFrame,
+    title: str = "",
+    color_by: str | None = "batch",
+    ylims: dict[str, tuple[float | None, float | None]] | None = None,
 ) -> plt.Figure:
     """Plot ID counts against injection order."""
-    return plot_per_run(per_run, ID_LEVELS, title=title, color_by=color_by)
+    return plot_per_run(per_run, ID_LEVELS, title=title, color_by=color_by, ylims=ylims)
 
 
 def detection_counts(
