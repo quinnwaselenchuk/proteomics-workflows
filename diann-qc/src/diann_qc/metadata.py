@@ -61,8 +61,11 @@ def read_metadata(path: str | Path, report_runs: list[str]) -> pl.DataFrame:
         text.encode(),
         separator=separator,
         schema_overrides={
-            "run": pl.String, "sample": pl.String, "injection_order": pl.Int64,
-            "batch": pl.String, "group": pl.String,
+            "run": pl.String,
+            "sample": pl.String,
+            "injection_order": pl.Int64,
+            "batch": pl.String,
+            "group": pl.String,
         },
     )
 
@@ -86,7 +89,9 @@ def read_metadata(path: str | Path, report_runs: list[str]) -> pl.DataFrame:
 
     extra_runs = set(meta["run"]) - set(report_runs)
     if extra_runs:
-        warnings.warn(f"ignoring {len(extra_runs)} metadata rows not in the report: {sorted(extra_runs)}")
+        warnings.warn(
+            f"ignoring {len(extra_runs)} metadata rows not in the report: {sorted(extra_runs)}"
+        )
 
     return (
         meta.filter(pl.col("run").is_in(report_runs))

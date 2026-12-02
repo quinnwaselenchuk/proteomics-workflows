@@ -25,7 +25,6 @@ from diann_qc.metadata import attach_metadata, read_metadata
 from diann_qc.sequence import plot_sequence_per_run, sequence_per_run
 from diann_qc.signal import plot_signal_per_run, signal_per_run
 
-
 OUTPUT_DIR_NAME = "QC_metrics"  # default output folder, created next to the report
 
 

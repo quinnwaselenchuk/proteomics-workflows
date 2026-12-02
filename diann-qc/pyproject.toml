@@ -26,3 +26,9 @@ dev = [
     "ipykernel>=7.4.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "UP"]  # I = import sorting, UP = modern Python syntax
