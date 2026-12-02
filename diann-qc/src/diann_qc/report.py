@@ -58,35 +58,37 @@ def run_qc(
     runs = lf.select("Run").unique().collect()["Run"].to_list()
     meta = read_metadata(metadata_path, runs) if metadata_path else None
 
-    # per-run modules: (name, calculate function, plot function)
-    modules = [
-        ("identifications", ids_per_run, plot_ids_per_run),
-        ("chromatography", chromatography_per_run, plot_chromatography_per_run),
-        ("mass accuracy", mass_accuracy_per_run, plot_mass_accuracy_per_run),
-        ("signal", signal_per_run, plot_signal_per_run),
-        ("sequence", sequence_per_run, plot_sequence_per_run),
-    ]
-    if has_ion_mobility(lf):
-        modules.append(("ion mobility", ion_mobility_per_run, plot_ion_mobility_per_run))
-
     tables = []
     with PdfPages(output_pdf) as pdf:
-        for name, calculate, plot in modules:
+
+        def add_per_run_page(name, calculate, plot):
+            """Calculate one module's per-run metrics, keep them, and add their plot."""
             print(f"  {name}...")
             metrics = calculate(lf)
             tables.append(metrics)
             per_run = attach_metadata(metrics, meta)
             save_figure(pdf, plot(per_run, title=f"{title}: {name}", color_by=color_by))
 
+        add_per_run_page("identifications", ids_per_run, plot_ids_per_run)
+
         print("  completeness...")
         for level in ["precursors", "protein_groups"]:
             counts = detection_counts(lf, level)
             save_figure(pdf, plot_completeness(counts, len(runs), level=level, title=title))
 
+        add_per_run_page("chromatography", chromatography_per_run, plot_chromatography_per_run)
+
         print("  gradient profile...")
         profile = attach_metadata(gradient_profile(lf), meta)
         for value in ["n_ids", "fwhm_median_s", "rt_shift_median"]:
             save_figure(pdf, plot_gradient_profile(profile, value, title=f"{title}: {value}"))
+
+        add_per_run_page("mass accuracy", mass_accuracy_per_run, plot_mass_accuracy_per_run)
+        add_per_run_page("signal", signal_per_run, plot_signal_per_run)
+        add_per_run_page("sequence", sequence_per_run, plot_sequence_per_run)
+
+        if has_ion_mobility(lf):
+            add_per_run_page("ion mobility", ion_mobility_per_run, plot_ion_mobility_per_run)
 
     # one table with every per-run metric
     combined = tables[0]
