@@ -48,8 +48,7 @@ def plot_per_run(
 
     for ax, (column, label) in zip(axes, metrics.items()):
         # grey line in run order, so trends are easy to follow
-        ax.plot(per_run["injection_order"], per_run[column],
-                color="grey", linewidth=0.8, zorder=1)
+        ax.plot(per_run["injection_order"], per_run[column], color="grey", linewidth=0.8, zorder=1)
         scatter_by(ax, per_run, "injection_order", column, color_by)
         ax.axhline(per_run[column].median(), color="black", linestyle="--", linewidth=0.8)
         ax.set_ylabel(label)
@@ -102,9 +101,13 @@ def plot_run_heatmap(
     n_rows = wide.height
     fig, ax = plt.subplots(figsize=(10, 0.18 * n_rows + 1.5))
     image = ax.imshow(
-        matrix, aspect="auto", interpolation="nearest",
+        matrix,
+        aspect="auto",
+        interpolation="nearest",
         extent=(bins[0], bins[-1] + bin_width, n_rows, 0),
-        cmap="RdBu_r" if diverging else "viridis", vmin=vmin, vmax=vmax,
+        cmap="RdBu_r" if diverging else "viridis",
+        vmin=vmin,
+        vmax=vmax,
     )
 
     ax.set_yticks(np.arange(n_rows) + 0.5, labels=wide["sample"].to_list(), fontsize=6)

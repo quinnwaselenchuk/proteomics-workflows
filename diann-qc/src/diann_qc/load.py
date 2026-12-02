@@ -6,12 +6,32 @@ import polars as pl
 
 # check up front that columns needed for QC are present
 REQUIRED_COLUMNS = [
-    "Run", "Run.Index", "Precursor.Id", "Stripped.Sequence", "Modified.Sequence",
-    "Precursor.Charge", "Precursor.Mz", "Protein.Group", "Proteotypic",
-    "RT", "Predicted.RT", "RT.Start", "RT.Stop", "FWHM", "IM", "Predicted.IM",
-    "Precursor.Quantity", "Ms1.Apex.Mz.Delta", "Best.Fr.Mz.Delta", "Best.Fr.Mz",
-    "Normalisation.Factor", "Ms1.Total.Signal.Before", "Ms1.Profile.Corr",
-    "Q.Value", "PG.Q.Value", "Decoy", 
+    "Run",
+    "Run.Index",
+    "Precursor.Id",
+    "Stripped.Sequence",
+    "Modified.Sequence",
+    "Precursor.Charge",
+    "Precursor.Mz",
+    "Protein.Group",
+    "Proteotypic",
+    "RT",
+    "Predicted.RT",
+    "RT.Start",
+    "RT.Stop",
+    "FWHM",
+    "IM",
+    "Predicted.IM",
+    "Precursor.Quantity",
+    "Ms1.Apex.Mz.Delta",
+    "Best.Fr.Mz.Delta",
+    "Best.Fr.Mz",
+    "Normalisation.Factor",
+    "Ms1.Total.Signal.Before",
+    "Ms1.Profile.Corr",
+    "Q.Value",
+    "PG.Q.Value",
+    "Decoy",
 ]
 
 

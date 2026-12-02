@@ -82,8 +82,13 @@ def plot_completeness(
     ax_hist.set_xlabel("number of runs identified in")
     ax_hist.set_ylabel(label)
 
-    ax_cum.plot(hist["n_runs"] / n_runs_total * 100, hist["at_least"],
-                marker="o", markersize=3, color="tab:blue")
+    ax_cum.plot(
+        hist["n_runs"] / n_runs_total * 100,
+        hist["at_least"],
+        marker="o",
+        markersize=3,
+        color="tab:blue",
+    )
     ax_cum.set_xlabel("identified in at least x% of runs")
     ax_cum.set_ylabel(label)
     ax_cum.set_ylim(bottom=0)
