@@ -24,6 +24,7 @@ build-backend = "uv_build"
 dev = [
     "fastexcel>=0.21.0",
     "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
 
@@ -32,3 +33,6 @@ line-length = 100
 
 [tool.ruff.lint]
 extend-select = ["I", "UP"]  # I = import sorting, UP = modern Python syntax
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
