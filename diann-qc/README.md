@@ -1,5 +1,7 @@
 # diann-qc
 
+[![diann-qc](https://github.com/quinnwaselenchuk/proteomics-workflows/actions/workflows/diann-qc.yml/badge.svg)](https://github.com/quinnwaselenchuk/proteomics-workflows/actions/workflows/diann-qc.yml)
+
 Instrument-focused quality control for [DIA-NN](https://github.com/vdemichev/DiaNN) 2.x reports.
 
 `diann-qc` summarises instrument performance metrics acorss runs. Every per-run metric is plotted against injection order, so drift, batch effects and failing runs can easily be flagged.
